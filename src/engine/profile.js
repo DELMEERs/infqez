@@ -49,7 +49,7 @@ export function createProfile(seed, student = {}) {
   }
 
   // Привычки набора текста (безобидные «человеческие» мелочи у каждого свои)
-  const nb = rng.chance(0.65) ? '&nbsp;' : ' '
+  const nb = '&nbsp;'
   const mathSpace = rng.chance(0.55)
   const slipLevel = rng.pick([0, 1, 1, 2, 2, 3])
   const slip = {
@@ -59,11 +59,8 @@ export function createProfile(seed, student = {}) {
     indent: [0, 0.03, 0.06, 0.1][slipLevel],
     dbl: [0, 0.006, 0.014, 0.025][slipLevel],
   }
-  const refCase = rng.chance(0.12) ? rng.pick(['cap', 'upper']) : 'same'
 
   function fileRef(name) {
-    if (refCase === 'upper') return name.toUpperCase()
-    if (refCase === 'cap') return name.charAt(0).toUpperCase() + name.slice(1)
     return name
   }
 
@@ -86,9 +83,11 @@ export function createProfile(seed, student = {}) {
     if (!slip.level) return file
     const ext = file.filename.split('.').pop().toLowerCase()
     const isHtml = ext === 'htm' || ext === 'html'
+    const isCss = ext === 'css'
     const lines = file.content.split(/\r?\n/)
     const out = []
     let inPre = false
+    let inCssBlock = false
     for (let i = 0; i < lines.length; i++) {
       let line = lines[i]
       const lower = line.toLowerCase()
@@ -96,6 +95,8 @@ export function createProfile(seed, student = {}) {
       if (lower.includes('<pre')) inPre = true
       const guarded = inPre || wasPre
       if (lower.includes('</pre>')) inPre = false
+      if (isCss && line.includes('{')) inCssBlock = true
+      if (isCss && line.includes('}')) inCssBlock = false
 
       if (!guarded && i > 0 && line.trim() !== '') {
         if (isHtml) line = doubleSpaces(line)
@@ -105,7 +106,7 @@ export function createProfile(seed, student = {}) {
         }
       }
       out.push(line)
-      if (!guarded && i > 0 && i < lines.length - 2 && rng.chance(slip.blank)) {
+      if (!guarded && !inCssBlock && i > 0 && i < lines.length - 2 && rng.chance(slip.blank)) {
         out.push('')
       }
     }
@@ -310,13 +311,34 @@ export function createProfile(seed, student = {}) {
 
   function wrapText(text, maxLen = 78) {
     // Naturally wraps long paragraphs to simulate typing in Notepad / Notepad++
+    // Keeps HTML tags intact so attributes (e.g. onClick="...") are never split across lines
     const mode = rng.pick(['single', 'wrap75', 'wrap90'])
     if (mode === 'single') return text
     const limit = mode === 'wrap75' ? 74 : maxLen + 14
-    const words = text.split(' ')
+    const tokens = []
+    for (const part of text.split(/(<[^>]+>)/)) {
+      if (!part) continue
+      if (part.startsWith('<')) {
+        if (tokens.length && !tokens[tokens.length - 1].endsWith(' ')) {
+          tokens[tokens.length - 1] += part
+        } else {
+          tokens.push(part)
+        }
+      } else {
+        const words = part.split(' ')
+        for (let i = 0; i < words.length; i++) {
+          const w = words[i]
+          if (i === 0 && tokens.length && !part.startsWith(' ')) {
+            tokens[tokens.length - 1] += w
+          } else if (w !== '') {
+            tokens.push(w)
+          }
+        }
+      }
+    }
     const lines = []
     let cur = ''
-    for (const w of words) {
+    for (const w of tokens) {
       if (!cur) {
         cur = w
       } else if (cur.length + 1 + w.length <= limit) {

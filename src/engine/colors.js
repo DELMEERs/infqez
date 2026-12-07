@@ -57,12 +57,12 @@ export function generateLightTheme(rng) {
 
   const bg = hslToHex(baseHue, rng.int(22, 52), rng.int(92, 97))
   const text = hslToHex(baseHue, rng.int(12, 32), rng.int(11, 21))
-  const h1 = hslToHex(accentHue, rng.int(48, 82), rng.int(22, 34))
-  const h2Bg = hslToHex(h2Hue, rng.int(42, 78), rng.int(18, 30))
+  const h1 = hslToHex(accentHue, rng.int(48, 80), rng.int(18, 26))
+  const h2Bg = hslToHex(h2Hue, rng.int(42, 76), rng.int(16, 25))
   const h2Text = rng.chance(0.45)
     ? '#FFFFFF'
     : hslToHex(h2Hue, rng.int(20, 45), rng.int(94, 98))
-  const border = hslToHex(accentHue, rng.int(35, 68), rng.int(34, 48))
+  const border = hslToHex(accentHue, rng.int(35, 68), rng.int(32, 44))
 
   return { bg, text, h1, h2Bg, h2Text, border }
 }

@@ -5,7 +5,7 @@ const SONG_LINKS = {
   bremen: [
     'https://www.culture.ru/poems/44505/pesnya-druzei-iz-multfilma-bremenskie-muzykanty',
     'https://deti-online.com/pesni/iz-multfilmov/bremenskie-muzykanty/',
-    'https://pesni.guru/text/бременские-музыканты',
+    'https://pesni.guru/text/%D0%B1%D1%80%D0%B5%D0%BC%D0%B5%D0%BD%D1%81%D0%BA%D0%B8%D0%B5-%D0%BC%D1%83%D0%B7%D1%8B%D0%BA%D0%B0%D0%BD%D1%82%D1%8B',
     'https://rustih.ru/yurij-entin-pesnya-druzej-nichego-na-svete-luchshe-netu/',
     'https://www.karaoke.ru/song/5867.htm',
     'https://mishka-knizhka.ru/pesni-dlya-detej/pesni-iz-multfilmov/bremenskie-muzykanty/',
@@ -18,9 +18,9 @@ const SONG_LINKS = {
   treasure: [
     'https://deti-online.com/pesni/iz-multfilmov/ostrov-sokrovishch/',
     'https://text-pesni.com/ostrov-sokrovishh/',
-    'https://pesni.guru/text/остров-сокровищ',
+    'https://pesni.guru/text/%D0%BE%D1%81%D1%82%D1%80%D0%BE%D0%B2-%D1%81%D0%BE%D0%BA%D1%80%D0%BE%D0%B2%D0%B8%D1%89',
     'https://www.karaoke.ru/artists/iz-m-f-ostrov-sokrovishh/',
-    'https://ru.wikipedia.org/wiki/Остров_сокровищ_(мультфильм,_1988)',
+    'https://ru.wikipedia.org/wiki/%D0%9E%D1%81%D1%82%D1%80%D0%BE%D0%B2_%D1%81%D0%BE%D0%BA%D1%80%D0%BE%D0%B2%D0%B8%D1%89_(%D0%BC%D1%83%D0%BB%D1%8C%D1%82%D1%84%D0%B8%D0%BB%D1%8C%D0%BC,_1988)',
     'https://mishka-knizhka.ru/pesni-dlya-detej/pesni-iz-multfilmov/ostrov-sokrovishh/',
     'https://pesenok.ru/15/Ostrov-sokrovishch/tekst-pesni-Shans',
     'https://nukadeti.ru/pesni/ostrov-sokrovishh',
@@ -32,7 +32,7 @@ const SONG_LINKS = {
     'https://deti-online.com/pesni/iz-multfilmov/kaby-ne-bylo-zimy/',
     'https://rustih.ru/yurij-entin-kaby-ne-bylo-zimy/',
     'https://www.culture.ru/poems/44510/kaby-ne-bylo-zimy',
-    'https://pesni.guru/text/зима-в-простоквашино',
+    'https://pesni.guru/text/%D0%B7%D0%B8%D0%BC%D0%B0-%D0%B2-%D0%BF%D1%80%D0%BE%D1%81%D1%82%D0%BE%D0%BA%D0%B2%D0%B0%D1%88%D0%B8%D0%BD%D0%BE',
     'https://www.karaoke.ru/song/5893.htm',
     'https://mishka-knizhka.ru/pesni-dlya-detej/pesni-iz-multfilmov/kaby-ne-bylo-zimy/',
     'https://nukadeti.ru/pesni/kaby-ne-bylo-zimy',
@@ -46,19 +46,19 @@ const SONG_LINKS = {
 const GOOGLE_URLS = [
   'https://www.google.ru/search?q=%D0%BF%D0%B5%D1%81%D0%BD%D0%B8+%D0%B8%D0%B7+%D0%BC%D1%83%D0%BB%D1%8C%D1%82%D1%84%D0%B8%D0%BB%D1%8C%D0%BC%D0%BE%D0%B2',
   'https://www.google.com/search?q=%D0%BF%D0%B5%D1%81%D0%BD%D0%B8+%D0%B8%D0%B7+%D0%BC%D1%83%D0%BB%D1%8C%D1%82%D1%84%D0%B8%D0%BB%D1%8C%D0%BC%D0%BE%D0%B2',
-  'https://google.com/search?q=песни+из+мультфильмов',
-  'https://www.google.ru/search?q=песни+из+мультфильмов',
+  'https://google.com/search?q=%D0%BF%D0%B5%D1%81%D0%BD%D0%B8+%D0%B8%D0%B7+%D0%BC%D1%83%D0%BB%D1%8C%D1%82%D1%84%D0%B8%D0%BB%D1%8C%D0%BC%D0%BE%D0%B2',
+  'https://www.google.ru/search?q=%D0%BF%D0%B5%D1%81%D0%BD%D0%B8%20%D0%B8%D0%B7%20%D0%BC%D1%83%D0%BB%D1%8C%D1%82%D1%84%D0%B8%D0%BB%D1%8C%D0%BC%D0%BE%D0%B2',
   'https://www.google.com/search?q=%D0%BF%D0%B5%D1%81%D0%BD%D0%B8%20%D0%B8%D0%B7%20%D0%BC%D1%83%D0%BB%D1%8C%D1%82%D1%84%D0%B8%D0%BB%D1%8C%D0%BC%D0%BE%D0%B2',
-  'https://google.ru/search?q=песни+из+мультфильмов',
+  'https://google.ru/search?q=%D0%BF%D0%B5%D1%81%D0%BD%D0%B8+%D0%B8%D0%B7+%D0%BC%D1%83%D0%BB%D1%8C%D1%82%D1%84%D0%B8%D0%BB%D1%8C%D0%BC%D0%BE%D0%B2',
 ]
 
 const YANDEX_URLS = [
   'https://yandex.ru/search/?text=%D0%BF%D0%B5%D1%81%D0%BD%D0%B8+%D0%B8%D0%B7+%D0%BC%D1%83%D0%BB%D1%8C%D1%82%D1%84%D0%B8%D0%BB%D1%8C%D0%BC%D0%BE%D0%B2',
   'https://ya.ru/search/?text=%D0%BF%D0%B5%D1%81%D0%BD%D0%B8+%D0%B8%D0%B7+%D0%BC%D1%83%D0%BB%D1%8C%D1%82%D1%84%D0%B8%D0%BB%D1%8C%D0%BC%D0%BE%D0%B2',
-  'https://yandex.ru/search/?text=песни+из+мультфильмов',
-  'https://ya.ru/search/?text=песни+из+мультфильмов',
+  'https://yandex.ru/search/?text=%D0%BF%D0%B5%D1%81%D0%BD%D0%B8%20%D0%B8%D0%B7%20%D0%BC%D1%83%D0%BB%D1%8C%D1%82%D1%84%D0%B8%D0%BB%D1%8C%D0%BC%D0%BE%D0%B2',
+  'https://ya.ru/search/?text=%D0%BF%D0%B5%D1%81%D0%BD%D0%B8%20%D0%B8%D0%B7%20%D0%BC%D1%83%D0%BB%D1%8C%D1%82%D1%84%D0%B8%D0%BB%D1%8C%D0%BC%D0%BE%D0%B2',
   'https://www.yandex.ru/search/?text=%D0%BF%D0%B5%D1%81%D0%BD%D0%B8%20%D0%B8%D0%B7%20%D0%BC%D1%83%D0%BB%D1%8C%D1%82%D1%84%D0%B8%D0%BB%D1%8C%D0%BC%D0%BE%D0%B2',
-  'https://yandex.ru/yandsearch?text=песни+из+мультфильмов',
+  'https://yandex.ru/yandsearch?text=%D0%BF%D0%B5%D1%81%D0%BD%D0%B8+%D0%B8%D0%B7+%D0%BC%D1%83%D0%BB%D1%8C%D1%82%D1%84%D0%B8%D0%BB%D1%8C%D0%BC%D0%BE%D0%B2',
 ]
 
 export const task04 = {

@@ -16,8 +16,8 @@ export const task06 = {
     const { rng, formatHex, formatCssRule, formatCssSheet } = profile
     const theme = generateLightTheme(rng)
 
-    const h2Pad = rng.pick(['5px', '5px', '6px', '4px'])
-    const defPad = rng.pick(['10px', '10px', '11px', '9px'])
+    const h2Pad = '5px'
+    const defPad = '10px'
     const h2TextColor =
       theme.h2Text === '#FFFFFF' && rng.chance(0.45)
         ? 'white'
