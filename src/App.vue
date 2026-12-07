@@ -7,6 +7,7 @@ import { toGenitiveName } from './engine/declension.js'
 import { encodeContent } from './engine/cp1251.js'
 import { downloadSingleFile, downloadAsZip } from './engine/download.js'
 import { highlightCode } from './engine/highlight.js'
+import { buildPreviewVariants } from './engine/preview.js'
 
 const STORAGE_NAME_KEY = 'infqez_student_name'
 const STORAGE_GENITIVE_KEY = 'infqez_student_name_genitive'
@@ -28,8 +29,10 @@ const justFinished = ref(false)
 
 const downloadedMap = ref({})
 const copiedFile = ref('')
-const showPreview = ref(false)
+const previewMode = ref('code') // 'code' | 'live'
 const activePreviewIndex = ref(0)
+const activeLiveIndex = ref(0)
+const previewExpanded = ref(false)
 
 let animTimers = []
 
@@ -38,7 +41,14 @@ function clearAnimTimers() {
   animTimers = []
 }
 
+function onKeydown(e) {
+  if (e.key === 'Escape' && previewExpanded.value) {
+    previewExpanded.value = false
+  }
+}
+
 onMounted(() => {
+  window.addEventListener('keydown', onKeydown)
   try {
     const savedName = localStorage.getItem(STORAGE_NAME_KEY)
     const savedGen = localStorage.getItem(STORAGE_GENITIVE_KEY)
@@ -56,6 +66,7 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  window.removeEventListener('keydown', onKeydown)
   clearAnimTimers()
 })
 
@@ -94,7 +105,8 @@ watch(selectedTaskId, (val) => {
   downloadedMap.value = {}
   copiedFile.value = ''
   activePreviewIndex.value = 0
-  showPreview.value = false
+  activeLiveIndex.value = 0
+  previewExpanded.value = false
   try {
     localStorage.setItem(STORAGE_TASK_KEY, val)
   } catch {
@@ -159,6 +171,12 @@ const highlightedPreview = computed(() => {
   return highlightCode(activePreviewFile.value.content, activePreviewFile.value.filename)
 })
 
+const livePreviewVariants = computed(() => buildPreviewVariants(generatedFiles.value))
+
+const activeLivePreview = computed(
+  () => livePreviewVariants.value[activeLiveIndex.value] || livePreviewVariants.value[0] || null
+)
+
 function lowFirst(str) {
   const s = String(str || '')
   return s ? s[0].toLowerCase() + s.slice(1) : ''
@@ -182,6 +200,7 @@ function runGenerationAnimation() {
   downloadedMap.value = {}
   copiedFile.value = ''
   activePreviewIndex.value = 0
+  activeLiveIndex.value = 0
   genProgress.value = 14
   genStageText.value = 'собираю структуру и отступы…'
 
@@ -265,7 +284,8 @@ function handleDownloadZip() {
       <span class="tonal-chip">11-4</span>
     </header>
 
-    <main class="m3-stack">
+    <main class="m3-layout">
+      <div class="col-controls">
       <!-- Карточка 1: данные ученика -->
       <section class="m3-card">
         <div class="card-head">
@@ -349,7 +369,9 @@ function handleDownloadZip() {
 
         <p class="supporting-text">{{ lowFirst(currentTask.subtitle) }}</p>
       </section>
+      </div>
 
+      <div class="col-workspace">
       <!-- Карточка 3: генерация и файлы -->
       <section class="m3-card">
         <div class="card-head">
@@ -490,40 +512,133 @@ function handleDownloadZip() {
               <span class="ms" style="font-size: 18px">folder_open</span>
               <span>куда на ПК: {{ lowFirst(currentTask.folderHint) }}</span>
             </div>
-
-            <!-- Предпросмотр кода с подсветкой Material You -->
-            <div class="code-toggle-wrap">
-              <button
-                type="button"
-                class="m3-text-btn"
-                @click="showPreview = !showPreview"
-              >
-                <span class="ms" style="font-size: 18px">code</span>
-                <span>{{ showPreview ? 'скрыть код' : 'посмотреть код' }}</span>
-              </button>
-
-              <Transition name="m3-expand">
-                <div v-if="showPreview" class="code-panel">
-                  <div v-if="generatedFiles.length > 1" class="code-tabs">
-                    <button
-                      v-for="(f, idx) in generatedFiles"
-                      :key="f.filename"
-                      type="button"
-                      class="code-tab"
-                      :class="{ active: idx === activePreviewIndex }"
-                      @click="activePreviewIndex = idx"
-                    >
-                      {{ f.filename }}
-                    </button>
-                  </div>
-                  <pre class="m3-code-box"><code v-html="highlightedPreview"></code></pre>
-                </div>
-              </Transition>
-            </div>
           </div>
         </Transition>
       </section>
 
+      <!-- Карточка превью работы (вид + код) -->
+      <Transition name="m3-fade" mode="out-in">
+        <section
+          v-if="hasGenerated && !isGenerating"
+          key="preview-ready"
+          class="m3-card preview-card"
+        >
+          <div class="card-head preview-head">
+            <span class="card-title">превью работы</span>
+
+            <div class="preview-controls">
+              <div class="m3-segmented" role="tablist" aria-label="режим просмотра">
+                <button
+                  type="button"
+                  role="tab"
+                  class="seg-btn"
+                  :class="{ active: previewMode === 'code' }"
+                  :aria-selected="previewMode === 'code'"
+                  @click="previewMode = 'code'"
+                >
+                  <span class="ms" style="font-size: 16px">code</span>
+                  <span>код</span>
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  class="seg-btn"
+                  :class="{ active: previewMode === 'live' }"
+                  :aria-selected="previewMode === 'live'"
+                  @click="previewMode = 'live'"
+                >
+                  <span class="ms" style="font-size: 16px">visibility</span>
+                  <span>вид</span>
+                </button>
+              </div>
+
+              <button
+                v-if="previewMode === 'live' && activeLivePreview"
+                type="button"
+                class="m3-icon-btn preview-expand-btn"
+                title="развернуть превью"
+                @click="previewExpanded = true"
+              >
+                <span class="ms" style="font-size: 18px">open_in_full</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Режим: живой вид в мини-браузере -->
+          <div v-if="previewMode === 'live' && activeLivePreview" class="live-wrap">
+            <div v-if="livePreviewVariants.length > 1" class="code-tabs">
+              <button
+                v-for="(variant, idx) in livePreviewVariants"
+                :key="variant.filename"
+                type="button"
+                class="code-tab"
+                :class="{ active: idx === activeLiveIndex }"
+                @click="activeLiveIndex = idx"
+              >
+                {{ variant.filename }}
+              </button>
+            </div>
+
+            <div class="browser-shell">
+              <div class="browser-chrome">
+                <div class="browser-dots" aria-hidden="true">
+                  <span></span>
+                  <span></span>
+                  <span></span>
+                </div>
+                <div class="browser-tab" :title="activeLivePreview.title">
+                  <span class="ms" style="font-size: 14px">public</span>
+                  <span class="browser-tab-text">{{ activeLivePreview.title }}</span>
+                </div>
+                <span class="browser-file">{{ activeLivePreview.filename }}</span>
+              </div>
+
+              <iframe
+                class="preview-frame"
+                sandbox="allow-scripts"
+                :srcdoc="activeLivePreview.html"
+                title="живое превью сгенерированной работы"
+              ></iframe>
+            </div>
+
+            <p class="preview-note">
+              <span class="ms" style="font-size: 15px">info</span>
+              <span>картинки из школьной папки заменены на заглушки — в скачанных файлах всё по методичке.</span>
+            </p>
+          </div>
+
+          <!-- Режим: подсветка кода -->
+          <div v-else class="code-panel">
+            <div v-if="generatedFiles.length > 1" class="code-tabs">
+              <button
+                v-for="(f, idx) in generatedFiles"
+                :key="f.filename"
+                type="button"
+                class="code-tab"
+                :class="{ active: idx === activePreviewIndex }"
+                @click="activePreviewIndex = idx"
+              >
+                {{ f.filename }}
+              </button>
+            </div>
+            <pre class="m3-code-box"><code v-html="highlightedPreview"></code></pre>
+          </div>
+        </section>
+
+        <!-- Заглушка превью до генерации (видна только на ПК) -->
+        <section v-else key="preview-placeholder" class="m3-card preview-placeholder">
+          <div class="placeholder-inner">
+            <span class="ms placeholder-icon">web</span>
+            <p class="placeholder-title">живое превью работы</p>
+            <p class="placeholder-sub">
+              нажми «сгенерировать» выше — здесь сразу откроется готовая страница и исходный код.
+            </p>
+          </div>
+        </section>
+      </Transition>
+      </div>
+
+      <div class="col-transfer">
       <!-- Карточка 4: перенос на ПК через DropMeFiles + гайд -->
       <section class="m3-card" :class="{ 'card-ready': allDownloaded }">
         <div class="card-head">
@@ -608,7 +723,46 @@ function handleDownloadZip() {
           </div>
         </div>
       </section>
+      </div>
     </main>
+
+    <!-- Полноэкранная модалка живого превью -->
+    <Transition name="m3-fade">
+      <div
+        v-if="previewExpanded && activeLivePreview"
+        class="preview-modal-backdrop"
+        @click.self="previewExpanded = false"
+      >
+        <div class="preview-modal" role="dialog" aria-modal="true" aria-label="полноэкранное превью работы">
+          <div class="browser-chrome browser-chrome-modal">
+            <div class="browser-dots" aria-hidden="true">
+              <span></span>
+              <span></span>
+              <span></span>
+            </div>
+            <div class="browser-tab" :title="activeLivePreview.title">
+              <span class="ms" style="font-size: 15px">public</span>
+              <span class="browser-tab-text">{{ activeLivePreview.title }}</span>
+            </div>
+            <span class="browser-file">{{ activeLivePreview.filename }}</span>
+            <button
+              type="button"
+              class="m3-icon-btn modal-close-btn"
+              title="закрыть (Esc)"
+              @click="previewExpanded = false"
+            >
+              <span class="ms" style="font-size: 20px">close</span>
+            </button>
+          </div>
+          <iframe
+            class="preview-frame preview-frame-modal"
+            sandbox="allow-scripts"
+            :srcdoc="activeLivePreview.html"
+            title="полноэкранное превью сгенерированной работы"
+          ></iframe>
+        </div>
+      </div>
+    </Transition>
   </div>
 </template>
 
@@ -733,10 +887,19 @@ function handleDownloadZip() {
   border-radius: var(--md-sys-shape-full);
 }
 
-.m3-stack {
+.m3-layout {
   display: flex;
   flex-direction: column;
   gap: 14px;
+}
+
+.col-controls,
+.col-workspace,
+.col-transfer {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
 }
 
 /* M3 Tonal Surface Card (no generic 1px border!) */
@@ -1240,20 +1403,155 @@ function handleDownloadZip() {
   gap: 9px;
 }
 
-.code-toggle-wrap {
-  margin-top: 10px;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
+/* Карточка живого превью и переключение вид / код */
+.preview-head {
+  flex-wrap: wrap;
 }
 
-.code-toggle-wrap > .m3-text-btn {
-  margin-left: -4px;
+.preview-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.m3-segmented {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  background: var(--md-sys-color-surface-container-low);
+  border-radius: var(--md-sys-shape-full);
+  border: 1px solid var(--md-sys-color-outline-variant);
+}
+
+.seg-btn {
+  height: 30px;
+  padding: 0 12px;
+  border: none;
+  border-radius: var(--md-sys-shape-full);
+  background: transparent;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 12.5px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  transition: background-color 0.2s var(--md-sys-motion-emphasized),
+    color 0.2s var(--md-sys-motion-emphasized);
+}
+
+.seg-btn:hover:not(.active) {
+  color: var(--md-sys-color-on-surface);
+}
+
+.seg-btn.active {
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+}
+
+.preview-expand-btn {
+  width: 36px;
+  height: 36px;
+}
+
+.live-wrap {
+  display: flex;
+  flex-direction: column;
+}
+
+.browser-shell {
+  border-radius: var(--md-sys-shape-lg);
+  overflow: hidden;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  background: var(--md-sys-color-surface-container-lowest);
+}
+
+.browser-chrome {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  background: var(--md-sys-color-surface-container-high);
+  border-bottom: 1px solid var(--md-sys-color-outline-variant);
+}
+
+.browser-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.browser-dots span {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--md-sys-color-outline-variant);
+}
+
+.browser-dots span:nth-child(1) {
+  background: #F28B82;
+}
+
+.browser-dots span:nth-child(2) {
+  background: #FDD663;
+}
+
+.browser-dots span:nth-child(3) {
+  background: #81C995;
+}
+
+.browser-tab {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--md-sys-shape-full);
+  background: var(--md-sys-color-surface-container-low);
+  color: var(--md-sys-color-on-surface);
+  font-size: 12px;
+}
+
+.browser-tab-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.browser-file {
+  flex-shrink: 0;
+  font-family: 'Roboto Mono', monospace;
+  font-size: 11.5px;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.preview-frame {
+  display: block;
+  width: 100%;
+  height: 360px;
+  border: none;
+  background: #ffffff;
+}
+
+.preview-note {
+  margin: 10px 2px 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--md-sys-color-outline);
+}
+
+/* Заглушка превью до генерации — скрыта на мобильных, видна на ПК */
+.preview-placeholder {
+  display: none;
 }
 
 .code-panel {
   width: 100%;
-  margin-top: 8px;
 }
 
 .code-tabs {
@@ -1431,6 +1729,137 @@ function handleDownloadZip() {
 @keyframes m3Spin {
   to {
     transform: rotate(360deg);
+  }
+}
+
+/* Полноэкранная модалка живого превью */
+.preview-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  padding: 16px;
+  background: rgba(11, 13, 18, 0.78);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.preview-modal {
+  width: min(1160px, 100%);
+  height: min(88vh, 820px);
+  border-radius: var(--md-sys-shape-xl);
+  overflow: hidden;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  background: var(--md-sys-color-surface-container);
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+}
+
+.browser-chrome-modal {
+  padding: 10px 14px;
+}
+
+.modal-close-btn {
+  width: 34px;
+  height: 34px;
+  margin-left: 4px;
+}
+
+.preview-frame-modal {
+  flex: 1 1 auto;
+  height: 100%;
+}
+
+/* ===== Адаптация под ПК (2-колоночный Material 3 layout) ===== */
+@media (min-width: 960px) {
+  .m3-page {
+    max-width: 1140px;
+    padding: 28px 28px 56px;
+  }
+
+  .top-bar {
+    padding: 4px 6px 24px;
+  }
+
+  .m3-layout {
+    display: grid;
+    grid-template-columns: 400px minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    gap: 18px 22px;
+    align-items: start;
+  }
+
+  .col-controls {
+    grid-column: 1;
+    grid-row: 1;
+    gap: 18px;
+  }
+
+  .col-transfer {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .col-workspace {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    position: sticky;
+    top: 22px;
+    gap: 18px;
+  }
+
+  .m3-card {
+    padding: 20px;
+  }
+
+  .preview-frame {
+    height: 480px;
+  }
+
+  .m3-code-box {
+    max-height: 480px;
+    font-size: 12.5px;
+  }
+
+  .preview-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 420px;
+    border: 1px dashed var(--md-sys-color-outline-variant);
+    background: var(--md-sys-color-surface-container-low);
+  }
+
+  .placeholder-inner {
+    max-width: 300px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .placeholder-icon {
+    font-size: 40px;
+    color: var(--md-sys-color-primary);
+    opacity: 0.78;
+    margin-bottom: 4px;
+  }
+
+  .placeholder-title {
+    margin: 0;
+    font-size: 15.5px;
+    font-weight: 500;
+    color: var(--md-sys-color-on-surface);
+  }
+
+  .placeholder-sub {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--md-sys-color-on-surface-variant);
   }
 }
 </style>
