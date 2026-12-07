@@ -55,9 +55,9 @@ export function generateLightTheme(rng) {
   const accentHue = (baseHue + accentShift) % 360
   const h2Hue = (baseHue + rng.int(-25, 25) + 360) % 360
 
-  const bg = hslToHex(baseHue, rng.int(22, 52), rng.int(92, 97))
-  const text = hslToHex(baseHue, rng.int(12, 32), rng.int(11, 21))
-  const h1 = hslToHex(accentHue, rng.int(48, 80), rng.int(18, 26))
+  const bg = hslToHex(baseHue, rng.int(22, 50), rng.int(93, 97))
+  const text = hslToHex(baseHue, rng.int(12, 32), rng.int(11, 20))
+  const h1 = hslToHex(accentHue, rng.int(48, 80), rng.int(16, 23))
   const h2Bg = hslToHex(h2Hue, rng.int(42, 76), rng.int(16, 25))
   const h2Text = rng.chance(0.45)
     ? '#FFFFFF'
@@ -82,7 +82,7 @@ export function generateDarkBgTheme(rng) {
     ? '#FFFFFF'
     : hslToHex(textHue, rng.int(8, 28), rng.int(89, 96))
   const h = hslToHex(hHue, rng.int(62, 92), rng.int(74, 86))
-  const name = hslToHex(nameHue, rng.int(68, 96), rng.int(68, 82))
+  const name = hslToHex(nameHue, rng.int(68, 96), rng.int(74, 86))
 
   return { text, h, name }
 }

@@ -15,6 +15,7 @@ export function createProfile(seed, student = {}) {
   const rng = createRng(seed)
 
   const tagCaseMode = rng.pick(['lower', 'lower', 'mixed', 'upper'])
+  const upperAttrs = tagCaseMode === 'upper' && rng.chance(0.45)
   const indent = rng.pick(['', '', '  ', '    ', '\t'])
   const eol = rng.chance(0.75) ? '\r\n' : '\n'
   const quote = rng.chance(0.8) ? '"' : "'"
@@ -135,7 +136,7 @@ export function createProfile(seed, student = {}) {
     const parts = []
     for (const [k, v] of attrs) {
       if (v === undefined || v === null) continue
-      const key = tagCaseMode === 'upper' && rng.chance(0.4) ? k.toUpperCase() : k
+      const key = upperAttrs ? k.toUpperCase() : k
       const strVal = String(v)
       // If value contains single quote, always use double quote; if double quote, use single
       let q = quote
@@ -312,30 +313,12 @@ export function createProfile(seed, student = {}) {
   function wrapText(text, maxLen = 78) {
     // Naturally wraps long paragraphs to simulate typing in Notepad / Notepad++
     // Keeps HTML tags intact so attributes (e.g. onClick="...") are never split across lines
+    // and preserves whitespace before inline opening tags (<em>, <span>, <a>).
     const mode = rng.pick(['single', 'wrap75', 'wrap90'])
     if (mode === 'single') return text
     const limit = mode === 'wrap75' ? 74 : maxLen + 14
-    const tokens = []
-    for (const part of text.split(/(<[^>]+>)/)) {
-      if (!part) continue
-      if (part.startsWith('<')) {
-        if (tokens.length && !tokens[tokens.length - 1].endsWith(' ')) {
-          tokens[tokens.length - 1] += part
-        } else {
-          tokens.push(part)
-        }
-      } else {
-        const words = part.split(' ')
-        for (let i = 0; i < words.length; i++) {
-          const w = words[i]
-          if (i === 0 && tokens.length && !part.startsWith(' ')) {
-            tokens[tokens.length - 1] += w
-          } else if (w !== '') {
-            tokens.push(w)
-          }
-        }
-      }
-    }
+    const tokens = text.match(/(?:<[^>]+>|[^\s<])+/g)
+    if (!tokens || !tokens.length) return text
     const lines = []
     let cur = ''
     for (const w of tokens) {

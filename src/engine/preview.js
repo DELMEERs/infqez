@@ -56,17 +56,17 @@ function makePlaceholderSvg(path) {
     `)
   }
 
-  // Боковой фон кота для ПР 7 (cats.htm)
+  // Боковой фон кота для ПР 7 (cats.htm) — реальный размер CSS/images/cat.png: 121x111
   if (lower.includes('cat.png')) {
     return svgToDataUri(`
-      <svg xmlns="http://www.w3.org/2000/svg" width="160" height="220" viewBox="0 0 160 220">
-        <rect x="10" y="10" width="140" height="200" rx="16" fill="#F7D8DC" stroke="#DFB4BB" stroke-width="2"/>
-        <circle cx="80" cy="92" r="32" fill="#D49AA4"/>
-        <polygon points="52,72 60,44 74,64" fill="#D49AA4"/>
-        <polygon points="108,72 100,44 86,64" fill="#D49AA4"/>
-        <circle cx="70" cy="90" r="3.5" fill="#4A2C32"/>
-        <circle cx="90" cy="90" r="3.5" fill="#4A2C32"/>
-        <text x="80" y="182" text-anchor="middle" fill="#6D444C" font-family="monospace" font-size="12">${label}</text>
+      <svg xmlns="http://www.w3.org/2000/svg" width="121" height="111" viewBox="0 0 121 111">
+        <rect x="4" y="4" width="113" height="103" rx="14" fill="#F7D8DC" stroke="#DFB4BB" stroke-width="2"/>
+        <circle cx="60" cy="54" r="24" fill="#D49AA4"/>
+        <polygon points="39,39 45,18 56,33" fill="#D49AA4"/>
+        <polygon points="81,39 75,18 64,33" fill="#D49AA4"/>
+        <circle cx="52" cy="52" r="3" fill="#4A2C32"/>
+        <circle cx="68" cy="52" r="3" fill="#4A2C32"/>
+        <text x="60" y="96" text-anchor="middle" fill="#6D444C" font-family="monospace" font-size="10">${label}</text>
       </svg>
     `)
   }

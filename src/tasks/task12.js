@@ -59,11 +59,13 @@ export const task12 = {
     const varName = rng.pick(VAR_NAMES)
     const paramName = rng.pick(PARAM_NAMES)
 
-    const liveLogo = el(
-      'a',
-      `<img src="images/valaam_gray.gif" border="0" onMouseOver="this.src='images/valaam.gif'" onMouseOut="this.src='images/valaam_gray.gif'">`,
-      [['href', 'http://valaam.ru']]
-    )
+    const liveImg = open('img', [
+      ['src', 'images/valaam_gray.gif'],
+      ['border', '0'],
+      ['onMouseOver', "this.src='images/valaam.gif'"],
+      ['onMouseOut', "this.src='images/valaam_gray.gif'"],
+    ])
+    const liveLogo = el('a', liveImg, [['href', 'http://valaam.ru']])
 
     const leftPhotoBlock = [
       open('div', [['class', leftClass]]),
@@ -105,7 +107,10 @@ export const task12 = {
       `Валаам${nb}${d} остров в северной части Ладожского озера, самый большой в составе Валаамского архипелага. На острове расположен посёлок Валаам, входящий в Сортавальское городское поселение, и Валаамский ставропигиальный мужской монастырь, являющийся памятником русского зодчества. Название острова, возможно, происходит от финно-угорского слова ${q('валамо')}${nb}${d} высокая (горная) земля.`
     )
 
-    const showLink = `<a href="#" onClick="${fnShow}('${hiddenId}'); return false;">гениев творчества и науки</a>`
+    const showLink = el('a', 'гениев творчества и науки', [
+      ['href', '#'],
+      ['onClick', `${fnShow}('${hiddenId}'); return false;`],
+    ])
     const p2 = wrapText(
       `Остров неоднократно посещали императоры Александр${nb}I и Александр${nb}II, другие члены императорской фамилии. Также приезжал на Валаам святитель Игнатий (Брянчанинов). Природа Валаама вдохновляла известнейших ${showLink}.`
     )
@@ -118,7 +123,10 @@ export const task12 = {
       `Хорошо известны валаамские пейзажи, написанные И.И.${nb}Шишкиным (${q('Вид Валаама')}, 1860), А.И.${nb}Куинджи (${q('На острове Валаам')}, 1873) и Николаем Рерихом (${q('Святой остров')}, 1917). Ряд современных художников, в частности, известный петрозаводский график А.И.${nb}Авдышев, в 1970-х годах создал серию черно-белых линогравюр. Приезжал на Валаам и посвящал ему свои работы мастер объёмной резьбы по дереву, сортавальский художник Кронид Гоголев.`
     )
 
-    const hideLink = `<a href="#" onClick="${fnHide}('${hiddenId}'); return false;">Свернуть</a>`
+    const hideLink = el('a', 'Свернуть', [
+      ['href', '#'],
+      ['onClick', `${fnHide}('${hiddenId}'); return false;`],
+    ])
 
     const hiddenDiv = [
       open('div', [
@@ -222,6 +230,7 @@ export const task12 = {
       ['border', `1px solid ${blueColor}`],
       ...hiddenBoxPad,
       ['clear', 'both'],
+      ['overflow', 'hidden'],
     ])
 
     const cssContent = formatCssSheet([

@@ -712,6 +712,9 @@ function handleDownloadZip() {
                 <li><kbd class="m3-kbd">Ctrl + V</kbd> (вставится скопированный текст)</li>
                 <li><kbd class="m3-kbd">Ctrl + S</kbd> (файл сохранится)</li>
               </ol>
+              <p class="guide-desc" style="margin-top: 6px">
+                если создавал новый скрипт с русским текстом (например, <kbd class="m3-kbd">valaam.js</kbd>), в Блокноте сохрани его через «Файл → Сохранить как…» в кодировке <strong>ANSI</strong>.
+              </p>
             </div>
 
             <div class="guide-item">

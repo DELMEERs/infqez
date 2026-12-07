@@ -142,11 +142,19 @@ export const task07 = {
       ['font-family', 'Georgia, serif'],
     ])
 
+    // Реальный размер CSS/images/cat.png — 121x111 px
+    const h1VerticalProps = rng.chance(0.5)
+      ? [['height', rng.pick(['111px', '112px', '115px'])]]
+      : [
+          ['padding-top', rng.pick(['32px', '35px', '40px'])],
+          ['height', rng.pick(['80px', '82px', '85px'])],
+        ]
+
     const h1Props = [
       ['font-family', 'Arial, Helvetica, sans-serif'],
       ['background', `${formatUrl('images/cat.png')} no-repeat`],
-      ['padding-left', rng.pick(['65px', '70px', '75px'])],
-      ['height', rng.pick(['60px', '64px', '65px'])],
+      ['padding-left', rng.pick(['130px', '135px', '140px'])],
+      ...h1VerticalProps,
     ]
     const h1Rule = formatCssRule('h1', h1Props)
 

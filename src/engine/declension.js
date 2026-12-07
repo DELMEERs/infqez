@@ -1,9 +1,11 @@
 // Склонение русских имён и фамилий в родительный падеж («работа Василия Пупкина»)
 
-const INDECLINABLE_ENDINGS = [
+const INDECLINABLE_VOWEL_ENDINGS = ['у', 'ю', 'е', 'о', 'и', 'э']
+
+const INDECLINABLE_SURNAME_ENDINGS = [
   'енко', 'анко', 'онко', 'инко', 'яко', 'ко',
   'их', 'ых', 'ово', 'аго', 'яго',
-  'у', 'ю', 'е', 'о', 'и', 'э',
+  ...INDECLINABLE_VOWEL_ENDINGS,
 ]
 
 const MALE_NAMES_SOFT = new Set([
@@ -11,7 +13,53 @@ const MALE_NAMES_SOFT = new Set([
 ])
 
 const FEMALE_NAMES_SOFT = new Set([
-  'любовь', 'ассоль', 'николь', 'гюзель', 'асель', 'адель', 'мишель',
+  'любовь', 'ассоль', 'николь', 'гюзель', 'гузель', 'асель', 'адель', 'мишель', 'руфь', 'юдифь',
+])
+
+const UNISEX_DIMINUTIVES = new Set(['саша', 'женя', 'валя'])
+
+const FEMALE_FIRST_NAMES = new Set([
+  'анна', 'мария', 'дарья', 'елена', 'ольга', 'ирина', 'софья', 'софия',
+  'анастасия', 'виктория', 'полина', 'алина', 'екатерина', 'елизавета',
+  'ксения', 'татьяна', 'наталья', 'наталия', 'юлия', 'вероника', 'арина',
+  'диана', 'ульяна', 'кристина', 'маргарита', 'варвара', 'валерия', 'ева',
+  'яна', 'милана', 'карина', 'светлана', 'марина', 'александра', 'евгения',
+  'лидия', 'лилия', 'алиса', 'оксана', 'надежда', 'вера', 'василиса',
+  'людмила', 'галина', 'валентина', 'ангелина', 'эвелина', 'аделина',
+  'злата', 'евдокия', 'таисия', 'майя', 'нина', 'жанна', 'инна', 'снежана',
+  'олеся', 'лариса', 'тамара', 'раиса', 'зоя', 'рита', 'виолетта', 'камилла',
+  'камила', 'эмилия', 'стефания', 'мелания', 'есения', 'агата', 'аглая',
+  'пелагея', 'алевтина', 'антонина', 'фаина', 'дина', 'зина', 'зинаида',
+  'серафима', 'клавдия', 'элла', 'эмма', 'бэлла', 'белла', 'роза', 'клара',
+  'римма', 'лилиана', 'юлиана', 'марианна', 'марьяна', 'богдана', 'руслана',
+  'влада', 'владислава', 'мирослава', 'ярослава', 'станислава', 'дарина',
+  'зарина', 'сабина', 'альбина', 'регина', 'мадина', 'амина', 'василина',
+  'виталина', 'анжелика', 'анжела', 'эльвира', 'эльмира', 'зульфия', 'диляра',
+  'лейла', 'милена', 'нелли',
+  'юля', 'настя', 'даша', 'маша', 'катя', 'таня', 'лена', 'оля', 'вика',
+  'лиза', 'соня', 'ксюша', 'наташа', 'маруся', 'аня', 'ира', 'поля', 'ася', 'вара',
+])
+
+const MALE_FIRST_NAMES = new Set([
+  'павел', 'лёв', 'лев', 'пётр', 'петр', 'илья', 'никита', 'данила', 'савва',
+  'фома', 'кузьма', 'лука', 'добрыня', 'василий', 'дмитрий', 'алексей',
+  'андрей', 'сергей', 'николай', 'матвей', 'тимофей', 'арсений', 'евгений',
+  'георгий', 'григорий', 'виталий', 'анатолий', 'валерий', 'юрий', 'савелий',
+  'аркадий', 'геннадий', 'артемий', 'антоний', 'парфений', 'аполлоний',
+  'иннокентий', 'лаврентий', 'леонтий', 'терентий', 'викентий', 'дементий',
+  'климентий', 'афанасий', 'димитрий', 'елисей', 'александр', 'артём', 'артем',
+  'максим', 'иван', 'михаил', 'даниил', 'данил', 'кирилл', 'кирил', 'егор',
+  'ярослав', 'роман', 'владимир', 'константин', 'фёдор', 'федор', 'семён',
+  'семен', 'степан', 'глеб', 'борис', 'денис', 'олег', 'марк', 'яков',
+  'тимур', 'руслан', 'вячеслав', 'владислав', 'станислав', 'мирослав',
+  'святослав', 'ростислав', 'всеволод', 'антон', 'вадим', 'виктор', 'леонид',
+  'эдгар', 'эдуард', 'артур', 'альберт', 'роберт', 'герман', 'богдан',
+  'захар', 'макар', 'платон', 'прохор', 'назар', 'тарас', 'филипп', 'родион',
+  'демид', 'давид', 'марат', 'ренат', 'ринат', 'дамир', 'амир', 'эльдар', 'ильдар',
+  'миша', 'вова', 'дима', 'коля', 'петя', 'вася', 'ваня', 'лёша', 'леша',
+  'серёжа', 'сережа', 'гоша', 'стёпа', 'степа', 'тёма', 'тема', 'рома',
+  'костя', 'федя', 'сеня', 'гена', 'витя', 'толя', 'юра', 'слава', 'боря',
+  'гриша', 'паша', 'яша', 'даня',
 ])
 
 const FEMALE_SURNAME_PATTERNS = [
@@ -37,69 +85,14 @@ const MALE_SURNAME_PATTERNS = [
   { ends: 'ий', rep: 'его' },
 ]
 
+// Имена с беглыми гласными и особыми формами родительного падежа
 const IRREGULAR_NAMES = {
   'павел': 'Павла',
   'лёв': 'Льва',
   'лев': 'Льва',
   'пётр': 'Петра',
   'петр': 'Петра',
-  'илья': 'Ильи',
-  'никита': 'Никиты',
-  'данила': 'Данилы',
-  'савва': 'Саввы',
-  'фома': 'Фомы',
-  'кузьма': 'Кузьмы',
-  'лука': 'Луки',
   'любовь': 'Любови',
-  'мария': 'Марии',
-  'дарья': 'Дарьи',
-  'софья': 'Софьи',
-  'софия': 'Софии',
-  'анастасия': 'Анастасии',
-  'виктория': 'Виктории',
-  'юлия': 'Юлии',
-  'наталья': 'Натальи',
-  'наталия': 'Наталии',
-  'татьяна': 'Татьяны',
-  'ксения': 'Ксении',
-  'евгения': 'Евгении',
-  'валерия': 'Валерии',
-  'лидия': 'Лидии',
-  'лилия': 'Лилии',
-  'александра': 'Александры',
-  'екатерина': 'Екатерины',
-  'елизавета': 'Елизаветы',
-  'вероника': 'Вероники',
-  'полина': 'Полины',
-  'алина': 'Алины',
-  'арина': 'Арины',
-  'ульяна': 'Ульяны',
-  'диана': 'Дианы',
-  'ольга': 'Ольги',
-  'ирина': 'Ирины',
-  'елена': 'Елены',
-  'анна': 'Анны',
-  'яна': 'Яны',
-  'василий': 'Василия',
-  'дмитрий': 'Дмитрия',
-  'алексей': 'Алексея',
-  'андрей': 'Андрея',
-  'сергей': 'Сергея',
-  'николай': 'Николая',
-  'матвей': 'Матвея',
-  'тимофей': 'Тимофея',
-  'арсений': 'Арсения',
-  'евгений': 'Евгения',
-  'георгий': 'Георгия',
-  'григорий': 'Григория',
-  'виталий': 'Виталия',
-  'анатолий': 'Анатолия',
-  'валерий': 'Валерия',
-  'юрий': 'Юрия',
-  'савелий': 'Савелия',
-  'аркадий': 'Аркадия',
-  'геннадий': 'Геннадия',
-  'артемий': 'Артемия',
 }
 
 function matchCase(orig, result) {
@@ -119,26 +112,94 @@ function isSibilantOrVelar(ch) {
   return 'гкхжчшщ'.includes(ch)
 }
 
+function isKnownFemaleName(low) {
+  return FEMALE_FIRST_NAMES.has(low) || FEMALE_NAMES_SOFT.has(low)
+}
+
+function isKnownMaleName(low) {
+  return MALE_FIRST_NAMES.has(low) || MALE_NAMES_SOFT.has(low)
+}
+
 function detectGender(words) {
-  for (const w of words) {
-    const low = w.toLowerCase()
-    if (FEMALE_NAMES_SOFT.has(low)) return 'f'
-    if (MALE_NAMES_SOFT.has(low)) return 'm'
+  const lows = words.map((w) => w.toLowerCase())
+
+  // 1. Отчества (однозначный маркер пола)
+  for (const low of lows) {
+    if (low.endsWith('овна') || low.endsWith('евна') || low.endsWith('ична') || low.endsWith('инична')) {
+      return 'f'
+    }
+    if (low.endsWith('ович') || low.endsWith('евич')) {
+      return 'm'
+    }
+  }
+
+  // 2. Однозначные мужские и женские личные имена (кроме унисекс-уменьшительных Саша/Женя/Валя)
+  for (const low of lows) {
+    if (isKnownFemaleName(low)) return 'f'
+    if (isKnownMaleName(low)) return 'm'
+  }
+
+  // 3. Однозначные окончания фамилий (позволяет верно определить «Саша Иванов» vs «Саша Иванова»)
+  for (const low of lows) {
+    if (UNISEX_DIMINUTIVES.has(low)) continue
     for (const p of FEMALE_SURNAME_PATTERNS) {
       if (low.endsWith(p.ends) && low.length > p.ends.length + 1) return 'f'
     }
     if (
-      ['анна', 'мария', 'дарья', 'елена', 'ольга', 'ирина', 'софья', 'софия',
-       'анастасия', 'виктория', 'полина', 'алина', 'екатерина', 'елизавета',
-       'ксения', 'татьяна', 'наталья', 'юлия', 'вероника', 'арина', 'диана',
-       'ульяна', 'кристина', 'маргарита', 'варвара', 'валерия', 'ева', 'яна',
-       'милана', 'карина', 'светлана', 'марина', 'юля', 'настя', 'даша', 'маша',
-       'катя', 'саша', 'таня', 'лена', 'оля', 'вика', 'лиза', 'соня'].includes(low)
+      low.length > 4 &&
+      (low.endsWith('ов') ||
+        low.endsWith('ев') ||
+        low.endsWith('ёв') ||
+        low.endsWith('ин') ||
+        low.endsWith('ын') ||
+        low.endsWith('ский') ||
+        low.endsWith('цкий'))
     ) {
-      return 'f'
+      return 'm'
     }
   }
+
+  // 4. Любое имя на -ия — женского рода
+  for (const low of lows) {
+    if (low.endsWith('ия') && low.length > 3) return 'f'
+  }
+
   return 'm'
+}
+
+function declineFirstName(word, low, gender) {
+  for (const end of INDECLINABLE_VOWEL_ENDINGS) {
+    if (low.endsWith(end)) return word
+  }
+
+  if (low.endsWith('ий') || low.endsWith('ей') || low.endsWith('ай') || low.endsWith('ой')) {
+    return matchCase(word, low.slice(0, -1) + 'я')
+  }
+
+  if (low.endsWith('ь')) {
+    if (gender === 'f' || FEMALE_NAMES_SOFT.has(low)) {
+      return matchCase(word, low.slice(0, -1) + 'и')
+    }
+    return matchCase(word, low.slice(0, -1) + 'я')
+  }
+
+  if (low.endsWith('ия') || low.endsWith('я')) {
+    return matchCase(word, low.slice(0, -1) + 'и')
+  }
+
+  if (low.endsWith('а')) {
+    const prev = low[low.length - 2]
+    if (isSibilantOrVelar(prev)) {
+      return matchCase(word, low.slice(0, -1) + 'и')
+    }
+    return matchCase(word, low.slice(0, -1) + 'ы')
+  }
+
+  if (isConsonant(low[low.length - 1])) {
+    return matchCase(word, low + 'а')
+  }
+
+  return word
 }
 
 function declineWord(word, gender) {
@@ -153,77 +214,55 @@ function declineWord(word, gender) {
   const low = word.toLowerCase()
   if (low.length <= 2) return word
 
-  // Already irregular known first name
+  // Имена с беглыми гласными (Павел -> Павла, Лев -> Льва, Пётр -> Петра, Любовь -> Любови)
   if (IRREGULAR_NAMES[low]) {
     return matchCase(word, IRREGULAR_NAMES[low])
   }
 
-  // Indeclinable surnames/names (-енко, -их, -ых, vowel-ending foreign)
-  for (const end of INDECLINABLE_ENDINGS) {
+  // Женские слова и фамилии на согласную не склоняются (в т.ч. «Ольга Богдан», «Алиса Мельник»)
+  if (gender === 'f' && isConsonant(low[low.length - 1])) {
+    return word
+  }
+
+  // Известные личные имена склоняем как имена, чтобы «Марина/Кристина» не стали «Мариной/Кристиной»,
+  // а «Антоний» не стал «Антонего»
+  if (
+    (gender === 'f' && isKnownFemaleName(low)) ||
+    (gender === 'm' && isKnownMaleName(low)) ||
+    UNISEX_DIMINUTIVES.has(low)
+  ) {
+    return declineFirstName(word, low, gender)
+  }
+
+  // Несклоняемые фамилии (-енко, -их, -ых, иноязычные на гласную)
+  for (const end of INDECLINABLE_SURNAME_ENDINGS) {
     if (low.endsWith(end)) return word
   }
 
-  // Female surnames (-ова, -ева, -ина, -ская, -ая)
+  // Женские фамилии (-ова, -ева, -ина, -ская, -ая)
   for (const p of FEMALE_SURNAME_PATTERNS) {
     if (low.endsWith(p.ends) && low.length > p.ends.length + 1) {
       return matchCase(word, low.slice(0, -p.ends.length) + p.rep)
     }
   }
 
-  // Female words ending on consonant (e.g. "Морогин" as female? Usually female consonant surnames don't decline)
-  if (gender === 'f' && isConsonant(low[low.length - 1])) {
-    return word
-  }
-
-  // Male adjectival surnames (-ский, -цкий, -ый, -ой, -ий)
+  // Мужские адъективные фамилии (-ский, -цкий, -ый, -ой, -ий)
   for (const p of MALE_SURNAME_PATTERNS) {
     if (low.endsWith(p.ends) && low.length > p.ends.length + 1) {
-      // Distinguish first names like Алексей (ends -ей), Василий (ends -ий handled in IRREGULAR_NAMES)
-      if (p.ends === 'ий' && !low.endsWith('ский') && !low.endsWith('цкий') && !low.endsWith('ний') && !low.endsWith('чий')) {
+      if (
+        p.ends === 'ий' &&
+        !low.endsWith('ский') &&
+        !low.endsWith('цкий') &&
+        !low.endsWith('ний') &&
+        !low.endsWith('чий')
+      ) {
         return matchCase(word, low.slice(0, -1) + 'я')
       }
       return matchCase(word, low.slice(0, -p.ends.length) + p.rep)
     }
   }
 
-  // Names/surnames ending in -ей (Алексей, Сергей, Воробей)
-  if (low.endsWith('ей') || low.endsWith('ай') || low.endsWith('ой')) {
-    return matchCase(word, low.slice(0, -1) + 'я')
-  }
-
-  // Soft sign -ь
-  if (low.endsWith('ь')) {
-    if (gender === 'f' || FEMALE_NAMES_SOFT.has(low)) {
-      return matchCase(word, low.slice(0, -1) + 'и')
-    }
-    return matchCase(word, low.slice(0, -1) + 'я')
-  }
-
-  // Words ending in -ия (Мария, Анастасия)
-  if (low.endsWith('ия')) {
-    return matchCase(word, low.slice(0, -1) + 'и')
-  }
-
-  // Words ending in -я (Дарья, Илья, Ваня)
-  if (low.endsWith('я')) {
-    return matchCase(word, low.slice(0, -1) + 'и')
-  }
-
-  // Words ending in -а (Никита, Анна, Ольга, Кожемяка)
-  if (low.endsWith('а')) {
-    const prev = low[low.length - 2]
-    if (isSibilantOrVelar(prev)) {
-      return matchCase(word, low.slice(0, -1) + 'и')
-    }
-    return matchCase(word, low.slice(0, -1) + 'ы')
-  }
-
-  // Standard male consonant endings (Иванов -> Иванова, Морогин -> Морогина, Иван -> Ивана)
-  if (isConsonant(low[low.length - 1])) {
-    return matchCase(word, low + 'а')
-  }
-
-  return word
+  return declineFirstName(word, low, gender)
 }
 
 /**
