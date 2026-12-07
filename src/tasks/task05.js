@@ -4,7 +4,10 @@
 export function buildTextHtml(profile, { withCss = false } = {}) {
   const { rng, el, dash, q, makeTitle, wrapHtml, wrapText, gap, eol } = profile
   const d = dash()
-  const nb = '&nbsp;'
+  const nb = profile.nb
+  const op = (o) => (profile.mathSpace ? ` ${o} ` : o)
+  const sup2 = el('sup', '2')
+  const sup3 = el('sup', '3')
 
   const v = (name) =>
     withCss
@@ -47,12 +50,12 @@ export function buildTextHtml(profile, { withCss = false } = {}) {
 
   // Исправленные формулы (катеты/гипотенуза + 2H2 + O2 = 2H2O)
   const f1 = withCss
-    ? `a${el('sup', '2')} + b${el('sup', '2')} = c${el('sup', '2')},`
-    : `${el('em', 'a')}${el('sup', '2')} + ${el('em', 'b')}${el('sup', '2')} = ${el('em', 'c')}${el('sup', '2')},`
+    ? `a${sup2}${op('+')}b${sup2}${op('=')}c${sup2},`
+    : `${el('em', 'a')}${sup2}${op('+')}${el('em', 'b')}${sup2}${op('=')}${el('em', 'c')}${sup2},`
 
   const f2 = withCss
-    ? `a${el('sup', '3')} - b${el('sup', '3')} = (a - b)(a${el('sup', '2')} + ab + b${el('sup', '2')}).`
-    : `${el('em', 'a')}${el('sup', '3')} - ${el('em', 'b')}${el('sup', '3')} = (${el('em', 'a')} - ${el('em', 'b')})(${el('em', 'a')}${el('sup', '2')} + ${el('em', 'ab')} + ${el('em', 'b')}${el('sup', '2')}).`
+    ? `a${sup3}${op('-')}b${sup3}${op('=')}(a${op('-')}b)(a${sup2}${op('+')}ab${op('+')}b${sup2}).`
+    : `${el('em', 'a')}${sup3}${op('-')}${el('em', 'b')}${sup3}${op('=')}(${el('em', 'a')}${op('-')}${el('em', 'b')})(${el('em', 'a')}${sup2}${op('+')}${el('em', 'ab')}${op('+')}${el('em', 'b')}${sup2}).`
 
   const f3 = `2H${el('sub', '2')} + O${el('sub', '2')} = 2H${el('sub', '2')}O.`
 

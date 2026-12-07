@@ -11,7 +11,7 @@ import { task11 } from './task11.js'
 import { task12 } from './task12.js'
 import { task13 } from './task13.js'
 
-export const TASKS = [
+const RAW_TASKS = [
   task02,
   task03,
   task04,
@@ -25,3 +25,12 @@ export const TASKS = [
   task12,
   task13,
 ]
+
+// Каждый сгенерированный файл дополнительно проходит через «человеческие мелочи»
+// профиля ученика (хвостовые пробелы, пустые строки, сбитый отступ и т.п.).
+export const TASKS = RAW_TASKS.map((task) => ({
+  ...task,
+  generate(profile) {
+    return task.generate(profile).map((file) => profile.slipFile(file))
+  },
+}))

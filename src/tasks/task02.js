@@ -13,7 +13,7 @@ export const task02 = {
     const d = dash()
     const s = sect()
     const c = copy()
-    const nb = '&nbsp;'
+    const nb = profile.nb
 
     const poemLines = [
       `Мой щенок похож немного${br()}`,

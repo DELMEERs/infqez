@@ -48,6 +48,70 @@ export function createProfile(seed, student = {}) {
     indent: rng.pick(['  ', '    ', '\t']),
   }
 
+  // Привычки набора текста (безобидные «человеческие» мелочи у каждого свои)
+  const nb = rng.chance(0.65) ? '&nbsp;' : ' '
+  const mathSpace = rng.chance(0.55)
+  const slipLevel = rng.pick([0, 1, 1, 2, 2, 3])
+  const slip = {
+    level: slipLevel,
+    trail: [0, 0.03, 0.07, 0.12][slipLevel],
+    blank: [0, 0.03, 0.06, 0.1][slipLevel],
+    indent: [0, 0.03, 0.06, 0.1][slipLevel],
+    dbl: [0, 0.006, 0.014, 0.025][slipLevel],
+  }
+  const refCase = rng.chance(0.12) ? rng.pick(['cap', 'upper']) : 'same'
+
+  function fileRef(name) {
+    if (refCase === 'upper') return name.toUpperCase()
+    if (refCase === 'cap') return name.charAt(0).toUpperCase() + name.slice(1)
+    return name
+  }
+
+  // Лишние пробелы в тексте между тегами (в браузере схлопываются)
+  function doubleSpaces(line) {
+    return line
+      .split(/(<[^>]*>)/)
+      .map((part) => {
+        if (part.startsWith('<')) return part
+        return part.replace(/(\S) (?=\S)/g, (m, ch) =>
+          rng.chance(slip.dbl) ? ch + '  ' : m
+        )
+      })
+      .join('')
+  }
+
+  // Безобидные «опечатки»: хвостовые пробелы, пустые строки, сбитый отступ,
+  // двойные пробелы в тексте. Код остаётся рабочим и соответствует методичке.
+  function slipFile(file) {
+    if (!slip.level) return file
+    const ext = file.filename.split('.').pop().toLowerCase()
+    const isHtml = ext === 'htm' || ext === 'html'
+    const lines = file.content.split(/\r?\n/)
+    const out = []
+    let inPre = false
+    for (let i = 0; i < lines.length; i++) {
+      let line = lines[i]
+      const lower = line.toLowerCase()
+      const wasPre = inPre
+      if (lower.includes('<pre')) inPre = true
+      const guarded = inPre || wasPre
+      if (lower.includes('</pre>')) inPre = false
+
+      if (!guarded && i > 0 && line.trim() !== '') {
+        if (isHtml) line = doubleSpaces(line)
+        if (rng.chance(slip.trail)) line += rng.pick([' ', ' ', '  ', '\t'])
+        if (/^\s/.test(line) && rng.chance(slip.indent)) {
+          line = rng.chance(0.5) ? line.slice(1) : line[0] + line
+        }
+      }
+      out.push(line)
+      if (!guarded && i > 0 && i < lines.length - 2 && rng.chance(slip.blank)) {
+        out.push('')
+      }
+    }
+    return { ...file, content: out.join(eol) }
+  }
+
   const studentName = (student.name || '').trim()
   const studentNameGenitive =
     (student.nameGenitive || '').trim() || toGenitiveName(studentName)
@@ -214,12 +278,12 @@ export function createProfile(seed, student = {}) {
       headItems.push(
         open('link', [
           ['rel', 'stylesheet'],
-          ['href', href],
+          ['href', fileRef(href)],
         ])
       )
     }
     for (const src of jsFiles) {
-      headItems.push(el('script', '', [['src', src]]))
+      headItems.push(el('script', '', [['src', fileRef(src)]]))
     }
 
     // Slightly shuffle head tag order (keeping meta near top if present)
@@ -274,6 +338,10 @@ export function createProfile(seed, student = {}) {
     studentClass,
     indent,
     eol,
+    nb,
+    mathSpace,
+    slip,
+    slipFile,
     quote,
     tagCaseMode,
     blankLineGap,
